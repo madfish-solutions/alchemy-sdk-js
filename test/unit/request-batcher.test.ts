@@ -1,12 +1,14 @@
+import type { Mock } from 'vitest';
+
 import {
   JsonRpcRequest,
   JsonRpcResponse
-} from '../../src/internal/internal-types';
-import { RequestBatcher } from '../../src/internal/request-batcher';
+} from '../../src/internal/internal-types.js';
+import { RequestBatcher } from '../../src/internal/request-batcher.js';
 
 describe('RequestBatcher', () => {
   let batcher: RequestBatcher;
-  let fetchJsonMock: jest.Mock;
+  let fetchJsonMock: Mock;
   beforeEach(() => {
     fetchJsonMock = jest.fn();
     batcher = new RequestBatcher(fetchJsonMock);
@@ -82,11 +84,12 @@ describe('RequestBatcher', () => {
       try {
         await promise;
       } catch (e) {
-        expect(e).toEqual(expected);
+        expect(e).toBeInstanceOf(Error);
+        expect((e as Error).message).toEqual(expected);
         return;
       }
 
-      throw new Error('Promise should have thrown' + expected);
+      throw new Error('Promise should have thrown ' + expected);
     }
     batcher = new RequestBatcher(fetchJsonMock, 2);
     fetchJsonMock
